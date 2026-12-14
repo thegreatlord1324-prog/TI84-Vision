@@ -70,10 +70,10 @@ After installing the wiring, verify a normal TI Connect CE transfer in Normal mo
 
 ## 7. Restore after a reset
 
-To restore the current build after removing the app or clearing its storage, use TI Connect CE and repeat step 5. Back up your files before any All Memory reset. The video-style [PIN reinstall](pin-reinstall.md) is a future installer design. It requires validating stock-OS file transfer and USB role switching before it can replace the computer-based install.
+To restore the current build after removing the app or clearing its storage, use TI Connect CE and repeat step 5. Back up your files before any All Memory reset. The video-style [PIN reinstall](pin-reinstall.md) is a future installer design. It requires validating stock-OS file transfer and adding automatic USB interface detection before it can replace the computer-based install.
 
 ### How the proposed password install works
 
-With Install mode selected, you would enter a dedicated PIN into a stock calculator variable, for example `274913→A`. The ESP would read the variable over USB, check it against its configured PIN, and transfer VISION and its libraries from its own flash when the PIN matches. Clearing calculator memory leaves that flash intact, so you would repeat the same steps to reinstall. See the [PIN entry and transfer walkthrough](pin-reinstall.md#what-the-pin-does) for the key sequence, hardware behavior, and current limits.
+With the ESP powered and the calculator on its regular home screen, you would enter a dedicated PIN into a stock calculator variable, for example `274913→A`. The ESP would detect the stock interface automatically. No mode selector is needed in this design. The ESP would read the variable over USB, check it against its configured PIN, and transfer VISION and its libraries from its own flash when the PIN matches. Clearing calculator memory leaves that flash intact, so you would repeat the same steps to reinstall. See the [PIN entry and transfer walkthrough](pin-reinstall.md#what-the-pin-does) for the key sequence, hardware behavior, and current limits.
 
 **Verification status:** VISION compiled with CE Toolchain v15.0. The backend passed local authentication and request-handling checks with a simulated OpenAI response. The camera sketch, board-specific permanent wiring, and full live flow still require bench validation.
