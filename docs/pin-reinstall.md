@@ -1,34 +1,32 @@
-# Calculator PIN reinstall design
+# Automatic PIN reinstall design
 
-The complete target is to restore VISION after deleting it or clearing memory, using only the calculator controls and the installed hardware. The current build uses [TI Connect CE](build-guide.md#5-build-and-run-on-the-calculator) for installation and restoration.
+The target is to restore VISION after a calculator memory clear with the ESP already wired in. There is no user-operated selector. Whenever the ESP is powered and the calculator is awake, the ESP identifies what the calculator is running and uses the matching USB protocol.
 
 ## What the PIN does
 
-The PIN is a local request to copy the saved app from the ESP into the calculator. It is separate from the server's device token and the OpenAI API key. The proposed reinstall flow works offline because the installer holds the files in ESP flash. A calculator memory clear does not erase that flash.
+1. From the regular calculator home screen, enter an assignment such as `274913→A`. Type the digits, press **STO→**, then **ALPHA**, **MATH** for A, and press **ENTER**. The number is an example. Configure a dedicated install PIN rather than reusing a password.
+2. The ESP would check the designated variable over USB while the stock OS is available. When the PIN matches, it sends VISION and the required libraries from its own flash. A missing or wrong PIN does not transfer files.
+3. When the transfer finishes, open VISION using the launcher supported by your calculator OS. The ESP detects the running app and accepts camera commands automatically.
+4. After a calculator memory clear, repeat from the home screen. The ESP still has the installer bundle in its own flash. The PIN is a local install trigger and is separate from the Wi-Fi credentials, device token, and OpenAI API key.
 
-| Step | What you do | What the installer would do |
-|---|---|---|
-| 1. Enable Install mode | With the calculator and camera powered down, set the proposed selector to **Install**, then power up. Open the stock calculator home screen. | The ESP takes the USB host role and connects to the CE in its ordinary USB transfer mode. |
-| 2. Enter your install PIN | For example, enter `274913→A` and press **ENTER**. Use **STO→** for the arrow and **ALPHA**, then **MATH**, for the letter A on the standard CE keypad. `274913` is an example only. | The stock OS stores the number in variable A. The ESP would request A over USB and compare it with the PIN configured on the installer. An absent or wrong value leaves the installer waiting without a transfer. |
-| 3. Wait for transfer | Leave the calculator connected in Install mode. | On a match, the installer sends its fixed bundle containing VISION and the required runtime libraries. Completion requires confirmation of each file transfer. Launcher setup depends on the CE OS. |
-| 4. Open the app | After transfer, power down, return the selector to **Camera**, power up, and launch VISION using the supported launcher. Press **4** to check the camera link. | The calculator now controls the camera through the runtime serial link. |
+## How the ESP would detect the calculator state
 
-After clearing calculator memory, return to the stock home screen and repeat the process. You can enter the example assignment using the calculator's built-in keys even when VISION has been deleted. A PIN stored in a regular calculator variable is visible locally, so choose a dedicated install PIN rather than reusing a password from another service.
+| Calculator state | ESP behavior |
+|---|---|
+| Calculator asleep or USB link unavailable | Wait for an available connection. |
+| Stock OS available | Use the CE file transfer protocol and check the designated variable at a bounded rate. Stop checking during a transfer. Verify that stock OS variable reads are supported on the exact edition and OS before relying on this step. |
+| Authorized transfer | Send one fixed, versioned bundle. Latch a successful install so a PIN left in A does not keep triggering transfers while the calculator stays connected. Verify each file acknowledgment and make incomplete installs safe to retry. |
+| VISION running | Re-enumerate and recognize the app's USB serial device interface. Send and receive the runtime commands. Resume stock-OS detection after VISION exits and the stock interface returns. |
 
-**Current status:** These are proposed steps. The ESP firmware still needs the CE USB variable read and file transfers, and the USB role-switch hardware needs testing. Reinstall the current version with TI Connect CE.
+The ESP32-S3 is the USB host in both the stock-OS and VISION paths. The calculator stays the USB peripheral. That keeps the USB roles fixed and removes the manual selector. The PSRAM-equipped S3 camera board needs native USB access, an appropriate protected 5 V VBUS supply, and a dedicated path to the CE data lines. If retaining the factory port for PC data, the PC and ESP host paths must be isolated. See [Espressif USB Host](https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/usb_host.html) and the [CE USB serial library](https://ce-programming.github.io/toolchain/libraries/srldrvce.html).
 
-## Proposed workflow
+## Implementation status
 
-1. Put the hardware in Install mode. The calculator acts as a USB peripheral running its stock OS. A USB-host-capable ESP32-S3 with an engineered, switched VBUS supply is a candidate installer host. The AI-Thinker ESP32-CAM in the current bench build would need a separate USB host controller.
-2. On the calculator home screen, enter a configured numeric PIN into a designated variable using the stock STO key. A hardware Install-mode switch explicitly enables polling. Validate that the stock OS returns that variable through its USB transfer protocol on the exact calculator OS before relying on this entry method.
-3. The installer reads only the designated variable and, on a match, transfers a versioned, fixed bundle from its own flash. Include the CE program and required library files. If a launcher is needed, use the setup supported by that OS and show any user action it requires. Never assume that a successful USB transfer launches executable code.
-4. Restore Camera mode, launch VISION, and press 4 to test the link. Keep the install PIN distinct from the backend device token and OpenAI API key. Use the PIN as a local install trigger. It is not a security boundary for physical access.
-
-An ESP32-S3 can act as USB host, but this repository does not yet port TI’s CE transfer protocol to that host or implement the required electronic role/power switch. Establish the normal PC transfer behavior first, then prototype the host using the documented USB API and a known-good CE transfer implementation, such as [ce-link](https://github.com/silo555/ce-link), as a reference. See [Espressif USB Host](https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/usb_host.html) and [TI memory reset modes](https://education.ti.com/en/customer-support/knowledge-base/ti-83-84-plus-family/product-usage/34871).
+The shipped AI-Thinker ESP32-CAM and FT232R build uses the opposite USB role for camera traffic: the calculator is the host. The switchless design requires an ESP32-S3 host implementation of CE stock USB transfer and a revised VISION build that presents a USB serial device interface. Its first hardware test is to verify reading a stock calculator variable, sending a test program, and automatically opening the app's serial interface on the same fixed host connection. Use [TI Connect CE](build-guide.md#5-build-and-run-on-the-calculator) to install or restore the current build.
 
 ## Acceptance checks
 
-- Wrong or missing PIN transfers no files. The correct PIN transfers only the expected files.
-- After interruption, a fresh install repairs the incomplete state and reports which transfer failed.
-- Delete VISION and its library copies on a backed-up test calculator. Reinstall from the stock home screen, launch it and run a camera request.
-- With a backed-up test calculator, repeat after an All Memory reset. Record the calculator edition, OS, firmware version, and any launcher setup still needed.
+- Power the ESP and CE, then enter the correct PIN from the stock home screen. Files arrive without touching any hardware controls.
+- Leave the PIN in A. The running installer sends the bundle once per authorization and does not interrupt VISION.
+- Launch and exit VISION. The ESP detects the correct interface in both cases. The camera still gives a real reply after reinstall.
+- On a backed-up test calculator, clear memory and show that the same PIN works again. A wrong PIN sends no files. Unplugging during a transfer leaves a retry path.
