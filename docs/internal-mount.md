@@ -1,48 +1,37 @@
-# Permanent motherboard installation
+# Final internal hardware design
 
-This design connects the ESP32-CAM to the TI-84 Plus CE motherboard through an internal FT232R. The camera is permanently mounted in a side enclosure. The calculator app sees the same USB serial interface as the bench setup. Verify the [bench setup](build-guide.md) before altering the motherboard.
+The target is a permanently mounted ESP32-S3 camera on a TI-84 Plus CE, powered by the calculator's original battery. The ESP stays the USB host. There is no external power bank and no manual mode selector. This is a hardware design awaiting board-specific measurements and firmware support. The [bench build](build-guide.md) uses different boards and can be tested without changing the calculator.
+
+## Parts for the final design
+
+| Part | Role |
+|---|---|
+| TI-84 Plus CE and its original protected battery | Calculator UI and shared power source |
+| Seeed XIAO ESP32-S3 Sense | Side camera, Wi-Fi, native USB host |
+| Protected 5 V boost power stage | Regulates the existing battery feed for the module |
+| USB host power and isolation circuitry | Current-limits host VBUS and prevents backfeed |
+| Automatic USB isolation, if retaining the PC data port | Keeps the external PC and internal ESP from driving the same CE USB signals |
+| Side enclosure and strain relief | Permanently mounts the camera while keeping the board serviceable |
+
+The power-stage and isolation components depend on measurements and the verified PCB pinout. A complete board schematic and exact orderable parts for those stages are still pending.
 
 ## Calculator-powered final build
 
-The target switchless build uses the calculator's original battery for both the CE and the camera. It has no separate power bank. Preserve the existing TI battery pack, its protection, and the factory charging circuit.
+1. Preserve the original TI battery pack, its protection, and the factory charging circuit. Identify a verified board-side battery-positive and battery-return connection. Confirm the pack label and polarity. Use the stock connector or an appropriate interposer. Do not solder to the cell.
+2. Branch from the protected battery feed through suitable current protection and low-voltage cutoff into a regulated 5 V boost stage. Verify capacity at the lowest allowed battery voltage under startup, capture and upload loads. Use the camera board's documented 5 V input. Leave its BAT pads unused so the stock TI circuit remains the battery charger.
+3. Share signal ground. Isolate the boosted rail from the factory port's charging VBUS and design the host VBUS path with current limiting and reverse-current protection. Verify that the internal host connection does not feed the TI charger from the same battery. Resolve that isolation on the actual PCB before powering a prototype.
+4. Measure battery and rail behavior with the stock calculator awake, asleep, charging, and capturing and uploading. Plan an idle power state that preserves automatic detection when the calculator wakes. A camera left polling continuously can drain the shared battery.
 
-1. Use a verified battery-positive and battery-return connection on the calculator side of the protected pack. Confirm the pack label and the board-side polarity before selecting a connection. Use the stock connector or a compatible interposer. Do not solder to the cell itself.
-2. Branch the battery feed through suitable current protection and a low-voltage cutoff into a regulated 5 V boost converter. Select a converter that can supply the camera and the USB host interface at the lowest allowed pack voltage, including startup and capture peaks. Feed the XIAO through its documented 5 V input. Leave its BAT pads unused in this topology so the calculator keeps its original charger as the battery's charging path.
-3. Use a common ground for the calculator, power stage and ESP. Keep the ESP's regulated 5 V rail isolated from the calculator's external USB/charging VBUS. The host VBUS path needs separate current limiting and reverse-current isolation before it is connected to the CE. Measure the final idle, capture, upload and charging behavior. Design the ESP to enter a low-power state when the calculator is off so the shared battery does not drain unnecessarily.
+[TI battery model information](https://education.ti.com/en/product-resources/dpp/84pluscepython-dpp) · [XIAO ESP32-S3 hardware datasheet](https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf)
 
-The nominal pack voltage and the camera's current draw are different from the regulated USB host supply. Do not treat a 5 V connector, charge contact or existing logic rail on the CE as a spare power output. The exact battery-side connection, regulator, isolation circuit and runtime USB path still require board-specific verification. [TI battery model information](https://education.ti.com/en/product-resources/dpp/84pluscepython-dpp) · [XIAO ESP32-S3 hardware datasheet](https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf)
+## Automatic USB connection
 
-## Earlier FT232R bench architecture
+The internal ESP is the USB host and the CE is the USB peripheral both on the stock home screen and inside VISION. Keep the CE ID configuration consistent with device mode. The ESP should detect the running interface and select its protocol in firmware. The [PIN reinstall design](pin-reinstall.md) describes this flow. The included bench VISION binary uses USB host mode and must be adapted before it can run on this final connection.
 
-The remaining wiring tables describe the earlier FT232R prototype and its separate test supply. The final camera uses the shared calculator battery path above and the [switchless USB design](pin-reinstall.md).
+If the original port will still transfer files to a PC, the design needs mutually exclusive data routing, plus VBUS isolation. Both host paths must never drive the lines at the same time. Automatic routing and charging compatibility are open design items. Do not assume an external USB cable can be plugged in safely with the internal host wired in parallel.
 
-## Parts and signals
+## Verify your PCB before soldering
 
-Use a 3.3 V UART-logic FT232R breakout, a USB 2.0 full-speed-compatible differential data switch or selector, and an independent switched 5 V source for the camera. USB D+ and D- need to stay short and paired. Give the USB selector its required regulated supply, ground, enable, and default pull resistors from its datasheet. Link all signal grounds. The FTDI USB-side VBUS comes from the calculator in Camera mode. Do not join the camera's separate 5 V rail to factory USB VBUS.
-
-| Signal | Normal position | Camera position |
-|---|---|---|
-| Motherboard USB D+ / D- | Factory mini-USB port D+ / D- | FT232R USB D+ / D- |
-| Motherboard USB ID | Factory connector ID | Ground to request USB host mode |
-| Motherboard USB VBUS | Factory port VBUS | FT232R USB VBUS, isolated from factory port |
-| Ground | Common | Common |
-| Camera 5 V | Off if using a switched supply | Regulated, independent 5 V |
-
-The USB data selector must isolate the unused branch. Use separate, appropriately rated, break-before-make switching for VBUS and ID. Change modes with the calculator and camera off and with the PC cable disconnected. Use a commercial regulated USB supply for the camera. This design does not draw camera current from the CE battery or charger.
-
-| FT232R UART | AI-Thinker ESP32-CAM |
-|---|---|
-| TXD | IO13 |
-| RXD | IO14 |
-| GND | GND |
-
-## Locate and verify the board connections
-
-1. Back up calculator files and disconnect the battery and all USB power. Photograph the board revision and connector. Compare it with the [Plus CE teardown](https://www.ifixit.com/Teardown/TI-84%2BPlus%2BCE%2BTeardown/118886) for orientation.
-2. Identify the five USB signals using an unplugged, labeled mini-USB breakout and continuity measurements. Confirm each motherboard pad against the breakout. The CE-specific pad locations are not established by this repository. Connector pins viewed from opposite sides can appear reversed. Do not guess based on a photo.
-3. Identify where the factory connector can be electrically isolated from the motherboard D+/D-, ID and VBUS. Use an interposer or isolate the relevant connections only after verifying both sides of each net. An unmodified parallel tap does not provide the mode isolation shown in the table.
-4. Build the selector separately and bench-check each mode before installing it. With power removed, verify polarity, continuity, the selector's inactive branch, and absence of solder bridges. Follow the USB switch manufacturer's pinout and electrical specifications.
-5. In Normal mode, verify charging and a known-good transfer with TI Connect CE. In Camera mode, verify USB enumeration, press 4 in VISION to check serial, then press 3 for a real image test.
-6. Mechanically secure the breakout and wires to the enclosure so movement cannot pull on motherboard pads. Keep the camera ribbon and programming header accessible behind a service cover. Measure your actual case and cable bends before printing.
-
-The wiring topology is a design for hardware validation. Use a verified pad map for your specific PCB before soldering.
+- Back up files, disconnect battery and USB power, and photograph the full board revision and connector.
+- Use the [CE teardown photos](visual-guide.md#2-identify-the-plus-ce-motherboard) for orientation and a labeled breakout and continuity measurements to identify D+, D−, ID, VBUS and GND. Verify the battery connection independently. The repo does not establish exact pad locations for your board.
+- Validate the regulator and both USB paths on the bench before permanent installation. Confirm charging, safe isolation, absence of backfeed, USB enumeration, a full PIN reinstall, and a real camera request before mounting the housing.

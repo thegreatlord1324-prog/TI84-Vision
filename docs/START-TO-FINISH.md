@@ -1,6 +1,6 @@
 # Build TI-84 Vision from start to finish
 
-This walkthrough is for the TI-84 Plus CE. The project gives the calculator three photo modes. Press **1** to explain a problem, **2** for a hint, or **3** to describe a photo. Start with the bench wiring, get a real reply, then move the working electronics into the permanent side mount.
+This walkthrough is for the TI-84 Plus CE. The project gives the calculator three photo modes. Press **1** to explain a problem, **2** for a hint, or **3** to describe a photo. Start with the bench wiring, get a real reply, then use the separate final hardware design to plan the permanent side mount. The published code and steps 1–5 cover the bench build.
 
 ## What happens when you press a key
 
@@ -13,7 +13,7 @@ This walkthrough is for the TI-84 Plus CE. The project gives the calculator thre
 
 ## 1. Gather the hardware
 
-Use a TI-84 Plus CE, an AI-Thinker ESP32-CAM with OV2640 and its ESP32-CAM-MB programmer, a genuine FT232R adapter with 3.3 V UART signals, a Mini-USB host/OTG adapter for the CE, and a separate regulated 5 V USB supply rated for at least 1 A. Get USB data cables, hookup wire, a multimeter and soldering tools. Use the [parts list](build-guide.md#1-parts) and [pictures](visual-guide.md) to identify the pieces. For a permanent motherboard installation, defer buying the selector and designing the housing until you have identified the board revision and read the [internal wiring plan](internal-mount.md).
+Use a TI-84 Plus CE, an AI-Thinker ESP32-CAM with OV2640 and its ESP32-CAM-MB programmer, a genuine FT232R adapter with 3.3 V UART signals, a Mini-USB host/OTG adapter for the CE, and a separate regulated 5 V USB supply rated for at least 1 A. Get USB data cables, hookup wire, a multimeter and soldering tools. Use the [parts list](build-guide.md#1-parts) and [pictures](visual-guide.md) to identify the pieces. For a permanent motherboard installation, defer buying the power and USB isolation components or designing the housing until you have identified the board revision and read the [internal wiring plan](internal-mount.md).
 
 ## 2. Set up and test the server
 
@@ -62,11 +62,11 @@ Leave FTDI VCC insulated. Leave the ESP's microSD slot empty because the project
 
 **If it fails:** No USB connection points to the host adapter or FTDI. A failed PING with USB connected points to UART, ground or ESP power. A good PING followed by a capture error points to the camera ribbon, camera initialization, Wi-Fi, HTTPS certificate, clock, or backend. Retest those with the PC terminal before changing the motherboard.
 
-## 6. Make the camera permanent
+## 6. Plan the permanent, battery-powered build
 
-Use the [CE board photos](visual-guide.md#2-identify-the-plus-ce-motherboard) to orient the board, then follow the [internal wiring plan](internal-mount.md). Disconnect the battery before opening the calculator. Verify each wire's actual board pad with a meter and document it before soldering. The internal selector routes USB D+/D−, role selection and power between the factory port and internal bridge. For the final build, the camera runs from the calculator’s own protected battery through a regulated internal power stage. See the [calculator-powered design](internal-mount.md#calculator-powered-final-build). The separate 5 V supply in the bench steps is only for testing the earlier prototype. Exact pads and mounting dimensions depend on the board and enclosure in your hands.
+Use the [CE board photos](visual-guide.md#2-identify-the-plus-ce-motherboard) to orient the board, then follow the [internal wiring plan](internal-mount.md). Disconnect the battery before opening the calculator. Verify each wire's actual board pad with a meter and document it before soldering. The final ESP32-S3 stays the USB host and requires a revised VISION app. If you retain factory PC transfers, automatically isolate the two data paths and their power supplies. For the final build, the camera runs from the calculator’s own protected battery through a regulated internal power stage. See the [calculator-powered design](internal-mount.md#calculator-powered-final-build). The separate 5 V supply in the bench steps is only for testing the earlier prototype. Exact pads and mounting dimensions depend on the board and enclosure in your hands.
 
-After installing the wiring, verify a normal TI Connect CE transfer in Normal mode, a successful VISION link test in Camera mode, and a real photo answer. Then secure the case and wires with strain relief and keep the camera ribbon and programmer accessible for service.
+Before permanent mounting, verify normal charging, isolation between the USB host paths, automatic USB detection, and a real photo answer with the final hardware. If retaining PC transfers, test those too. Then secure the case and wires with strain relief and keep the camera ribbon and programmer accessible for service.
 
 ## 7. Restore after a reset
 

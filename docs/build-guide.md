@@ -1,4 +1,4 @@
-# TI-84 Vision | Lanier Tech Fair build
+# AI-Thinker bench build
 
 This guide brings an AI-Thinker ESP32-CAM and TI-84 Plus CE up on the bench before permanent installation. You press a key in VISION, the camera uploads one JPEG to a private HTTPS endpoint, and the calculator displays the reply. Bug's tutorial uses an older TI-84 Plus Silver Edition. Its internal wiring is not the wiring for this CE build. Keep the stock CE circuit board and battery untouched during bench testing. For the final internal revision, see the [motherboard wiring plan](internal-mount.md).
 
@@ -8,10 +8,10 @@ This guide brings an AI-Thinker ESP32-CAM and TI-84 Plus CE up on the bench befo
 - AI-Thinker ESP32-CAM with OV2640, plus ESP32-CAM-MB programmer board/data cable. The MB is used on the bench.
 - FT232RL USB-to-TTL breakout with verified 3.3 V **TX/RX logic**. Choose a board with labeled TXD, RXD, GND and a USB connector. Verify that any voltage selector actually switches I/O voltage. Select a genuine FT232R-based interface for the CE serial driver.
 - Mini-USB host/OTG adapter for the calculator with a Mini-A or correctly ID-grounded mini plug and USB-A female receptacle. Add a short USB data cable matching the FTDI breakout. Ordinary calculator-to-PC cables put the CE in device mode.
-- Regulated 5 V USB power bank rated for at least 1 A, USB power cable, and a USB 5 V power input breakout that matches your cable. A USB-C sink breakout must include the required CC resistors. Use a protected commercial power bank.
+- Regulated 5 V USB bench supply rated for at least 1 A, USB power cable, and a USB 5 V power input breakout that matches your cable. A USB-C sink breakout must include the required CC resistors. This is a temporary supply for bench testing.
 - 26–28 AWG stranded hookup wire, solder and flux, heat-shrink, multimeter, and a PETG printed enclosure with cable strain relief. Use a two-section design with a screw-on service cover.
 
-## 2. Permanent side mount and solder joints
+## 2. Bench wiring and optional enclosure fit
 
 Dry-fit before soldering. Make a full-height narrow PETG housing with a broad flange bonded to the outside of the calculator's right edge/back overlap. Use plastic-compatible adhesive tape for fit testing and permanent plastic-compatible adhesive after testing. Keep the board serviceable inside the permanently attached housing. Keep the lens just behind a clear aperture and aim it away from the user, toward the worksheet when the calculator is held above it. Leave clearance around the antenna, the camera ribbon, the TI charging/USB connector, and the keypad.
 
@@ -68,7 +68,7 @@ Expect plain text. A 401 means a token mismatch. A 502 means check the backend l
 
 ## 6. Final fit and demo
 
-Measure the actual board and cable bends before printing. Test with a paper copy of the lens opening and leave working clearance around the camera. An adjustable mockup lets you test several lens angles before you commit to the permanent shell. Check close-up focus by photographing a large, well-lit question and trying several distances. Starting with one line of large print helps isolate optics from AI mistakes. Only mount the case permanently once PING and ten consecutive captures work with the complete setup.
+Measure the actual board and cable bends before printing. Test with a paper copy of the lens opening and leave working clearance around the camera. An adjustable mockup lets you test several lens angles before you commit to the permanent shell. Check close-up focus by photographing a large, well-lit question and trying several distances. Starting with one line of large print helps isolate optics from AI mistakes. Keep the bench wiring temporary. The final installation uses the ESP32-S3 hardware design.
 
 Keep a test log for the fair. Record response time, whether the equation was transcribed accurately, and whether the explanation was correct. Include both clear print and an intentionally blurry photo to demonstrate the retake behavior.
 

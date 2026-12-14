@@ -44,22 +44,17 @@ flowchart TB
 
 Leave FTDI VCC open. First use a computer terminal at 9600 baud to send PING to the camera. Next send DESCRIBE to test a real JPEG upload. Finally, swap the terminal for the calculator and press 4 and then 3 in VISION.
 
-## 4. Move the working setup inside
+## 4. Plan the permanently mounted ESP32-S3
 
 ```mermaid
 flowchart TB
-    CE["CE motherboard USB"]
-    SW["Mode selector"]
-    PORT["Factory mini-USB port"]
-    BRIDGE["Internal FT232R"]
-    CAM["Side-mounted ESP32-CAM"]
-    CE <-->|"D+ and D-"| SW
-    SW <-->|"Normal"| PORT
-    SW <-->|"Camera"| BRIDGE
-    BRIDGE <-->|"3.3 V UART"| CAM
+    BAT["Original TI battery"] -->|"Protected branch"| BOOST["5 V boost stage"]
+    BOOST --> S3["Side-mounted ESP32-S3 camera"]
+    S3 <-->|"Fixed USB host to device"| CE["CE motherboard"]
+    BOOST -->|"Current limit and isolation"| USB["USB host VBUS"]
 ```
 
-The simplified drawing shows the data path. Use the [internal wiring table](internal-mount.md#parts-and-signals) for the separate VBUS, ID, and ground connections, the power source, and the sequence for testing the selector.
+This final design uses automatic interface detection with the ESP32-S3 as host and the CE as peripheral. See the [internal hardware design](internal-mount.md) for charging isolation and PCB verification. The included AI-Thinker sketch and VISION binary are for the bench wiring above.
 
 ## 5. Trace a full photo request
 
