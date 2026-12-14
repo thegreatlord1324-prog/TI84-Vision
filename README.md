@@ -3,6 +3,7 @@
 Take a photo with a side-mounted ESP32-CAM, send it over Wi-Fi to a vision API, and read the reply on a TI-84 Plus CE. The camera supports three modes for explaining a worksheet problem, giving a hint, and describing a photo.
 
 ## Build from scratch
+Start with the [picture-led build guide](docs/visual-guide.md) for video frames, the original wiring image, actual CE motherboard photos, and project wiring diagrams.
 
 1. Follow the [parts list and build guide](docs/build-guide.md). Start on the bench with the AI-Thinker ESP32-CAM and a 3.3 V FT232R USB-to-serial adapter.
 2. Deploy the included [Python backend](server.py), set its device token and OpenAI API credentials, and test an actual JPEG from your computer before flashing the camera.

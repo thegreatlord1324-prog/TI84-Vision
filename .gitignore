@@ -1,0 +1,6 @@
+VisionSidecar/settings.h
+.venv/
+__pycache__/
+.env
+calculator/bin/
+calculator/obj/
