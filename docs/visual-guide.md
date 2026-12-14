@@ -1,6 +1,6 @@
-# Visual build guide
+# Legacy pictures and Bug’s original tutorial
 
-Use this page alongside the [step-by-step build guide](build-guide.md). First identify the calculator model printed on the case.
+Bug’s Silver Edition photos are useful for board comparison. The CE photos, wiring, and binaries below document the earlier prototype. Follow the [current internal Plus plan](START-TO-FINISH.md) for this build.
 
 | Model | Use this reference |
 |---|---|

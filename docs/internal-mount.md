@@ -1,37 +1,21 @@
-# Final internal hardware design
-
-The target is a permanently mounted ESP32-S3 camera on a TI-84 Plus CE, powered by the calculator's original battery. The ESP stays the USB host. There is no external power bank and no manual mode selector. This is a hardware design awaiting board-specific measurements and firmware support. The [bench build](build-guide.md) uses different boards and can be tested without changing the calculator.
-
-## Parts for the final design
+# Internal hardware for the monochrome TI-84 Plus
 
 | Part | Role |
 |---|---|
-| TI-84 Plus CE and its original protected battery | Calculator UI and shared power source |
-| Seeed XIAO ESP32-S3 Sense | Side camera, Wi-Fi, native USB host |
-| Protected 5 V boost power stage | Regulates the existing battery feed for the module |
-| USB host power and isolation circuitry | Current-limits host VBUS and prevents backfeed |
-| Automatic USB isolation, if retaining the PC data port | Keeps the external PC and internal ESP from driving the same CE USB signals |
-| Side enclosure and strain relief | Permanently mounts the camera while keeping the board serviceable |
+| Seeed Studio XIAO ESP32-S3 Sense with camera and antenna | Capture JPEGs and upload over 2.4 GHz Wi-Fi |
+| Thin insulated hookup wire and insulated mounting | Connect and secure the electronics inside the stock shell |
+| Regulator and any signal-level interface | Select after measuring the actual AAA pack and the link signals |
+| USB-C data cable | Flash the XIAO from a computer during development |
+| Multimeter, soldering tools, spudger, small screwdriver | Inspect, test, and assemble |
 
-The power-stage and isolation components depend on measurements and the verified PCB pinout. A complete board schematic and exact orderable parts for those stages are still pending.
+## Identify the board and data connection
 
-## Calculator-powered final build
+Back up calculator programs. Remove the AAA cells before opening the case or checking continuity. Record the PCB ID and photograph the battery contacts and 2.5 mm jack. Compare Bug's Silver Edition wiring diagram with the actual board. [Some 2008 Plus and Silver Edition units shared a PCB](https://www.datamath.org/Graphing/TI-84PLUS_WM08_TL.htm), so verify each pad on your unit.
 
-1. Preserve the original TI battery pack, its protection, and the factory charging circuit. Identify a verified board-side battery-positive and battery-return connection. Confirm the pack label and polarity. Use the stock connector or an appropriate interposer. Do not solder to the cell.
-2. Branch from the protected battery feed through suitable current protection and low-voltage cutoff into a regulated 5 V boost stage. Verify capacity at the lowest allowed battery voltage under startup, capture and upload loads. Use the camera board's documented 5 V input. Leave its BAT pads unused so the stock TI circuit remains the battery charger.
-3. Share signal ground. Isolate the boosted rail from the factory port's charging VBUS and design the host VBUS path with current limiting and reverse-current protection. Verify that the internal host connection does not feed the TI charger from the same battery. Resolve that isolation on the actual PCB before powering a prototype.
-4. Measure battery and rail behavior with the stock calculator awake, asleep, charging, and capturing and uploading. Plan an idle power state that preserves automatic detection when the calculator wakes. A camera left polling continuously can drain the shared battery.
+Identify tip, ring, and ground by continuity. Measure idle link voltages with the calculator powered. Tip and ring are [bidirectional open-drain signals](https://debrouxl.github.io/tilp-linkguide/hardware.html). Select two camera-free GPIOs using [Seeed's pin map](https://wiki.seeedstudio.com/xiao_esp32s3_pin_multiplexing/), and use a compatible bidirectional interface if the measured levels require it. Firmware pulls each signal low or releases it.
 
-[TI battery model information](https://education.ti.com/en/product-resources/dpp/84pluscepython-dpp) · [XIAO ESP32-S3 hardware datasheet](https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf)
+## Power and fit
 
-## Automatic USB connection
+Measure the battery pack across the usable charge range. Measure XIAO startup, capture, and Wi-Fi transmission current before choosing a regulator. Connect the calculator's AAA pack through the validated regulator to the XIAO's documented power input. Verify polarity, supply droop under load, and current draw while the calculator is off. Firmware should idle between requests. If an always-live tap drains the batteries excessively, prototype automatic power control driven by a verified calculator state signal. Test on AAA power with the programming USB disconnected.
 
-The internal ESP is the USB host and the CE is the USB peripheral both on the stock home screen and inside VISION. Keep the CE ID configuration consistent with device mode. The ESP should detect the running interface and select its protocol in firmware. The [PIN reinstall design](pin-reinstall.md) describes this flow. The included bench VISION binary uses USB host mode and must be adapted before it can run on this final connection.
-
-If the original port will still transfer files to a PC, the design needs mutually exclusive data routing, plus VBUS isolation. Both host paths must never drive the lines at the same time. Automatic routing and charging compatibility are open design items. Do not assume an external USB cable can be plugged in safely with the internal host wired in parallel.
-
-## Verify your PCB before soldering
-
-- Back up files, disconnect battery and USB power, and photograph the full board revision and connector.
-- Use the [CE teardown photos](visual-guide.md#2-identify-the-plus-ce-motherboard) for orientation and a labeled breakout and continuity measurements to identify D+, D−, ID, VBUS and GND. Verify the battery connection independently. The repo does not establish exact pad locations for your board.
-- Validate the regulator and both USB paths on the bench before permanent installation. Confirm charging, safe isolation, absence of backfeed, USB enumeration, a full PIN reinstall, and a real camera request before mounting the housing.
+Dry-fit the complete camera stack, regulator, wire bends, and antenna before drilling. Mount the flat antenna against the plastic, away from metal contacts. Secure and insulate the electronics and provide wire strain relief. Aim the camera through a small rear aperture. Test readable focus at the intended distance before marking the exact aperture location. The stock shell must close without pressure or pinched wires. If it fails the fit test, revise placement or select a lower-profile camera assembly before cutting the shell.
