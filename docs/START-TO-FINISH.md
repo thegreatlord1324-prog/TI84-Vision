@@ -64,7 +64,7 @@ Leave FTDI VCC insulated. Leave the ESP's microSD slot empty because the project
 
 ## 6. Make the camera permanent
 
-Use the [CE board photos](visual-guide.md#2-identify-the-plus-ce-motherboard) to orient the board, then follow the [internal wiring plan](internal-mount.md). Disconnect the battery before opening the calculator. Verify each wire's actual board pad with a meter and document it before soldering. The internal selector routes USB D+/D−, role selection and power between the factory port and internal bridge. The camera keeps its separate regulated supply. Exact pads and mounting dimensions depend on the board and enclosure in your hands.
+Use the [CE board photos](visual-guide.md#2-identify-the-plus-ce-motherboard) to orient the board, then follow the [internal wiring plan](internal-mount.md). Disconnect the battery before opening the calculator. Verify each wire's actual board pad with a meter and document it before soldering. The internal selector routes USB D+/D−, role selection and power between the factory port and internal bridge. For the final build, the camera runs from the calculator’s own protected battery through a regulated internal power stage. See the [calculator-powered design](internal-mount.md#calculator-powered-final-build). The separate 5 V supply in the bench steps is only for testing the earlier prototype. Exact pads and mounting dimensions depend on the board and enclosure in your hands.
 
 After installing the wiring, verify a normal TI Connect CE transfer in Normal mode, a successful VISION link test in Camera mode, and a real photo answer. Then secure the case and wires with strain relief and keep the camera ribbon and programmer accessible for service.
 
